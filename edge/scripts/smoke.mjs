@@ -1,13 +1,10 @@
 // Smoke test against a running deployment (wrangler dev or the live Worker).
-//   node scripts/smoke.mjs <base-url> <lab-password>
+//   node scripts/smoke.mjs <base-url> [lab-password]
 // Checks: health, Agent Card, A2A guard, a consented chat turn (OAuth, Card, A2A, MCP),
-// the Lab's login, and a simulation filling the Lab. Exits 1 on the first failure.
+// the Lab (its login when a password is given, else that it is open), and a simulation
+// filling the Lab. Exits 1 if any check fails.
 const [base = "http://127.0.0.1:8787", labPassword] = process.argv.slice(2);
-if (!labPassword) {
-  console.error("usage: node scripts/smoke.mjs <base-url> <lab-password>");
-  process.exit(2);
-}
-const lab = { Authorization: "Basic " + btoa(`admin:${labPassword}`) };
+const lab = labPassword ? { Authorization: "Basic " + btoa(`admin:${labPassword}`) } : {};
 let failed = 0;
 
 async function check(name, fn) {
@@ -74,11 +71,11 @@ await check("consented chat turn: OAuth -> Card -> A2A -> MCP", async () => {
   }
   return `${r.json.insights.length} insights, ${r.json.wire.length} wire events`;
 });
-await check("Lab asks for a login", async () => {
+await check(labPassword ? "Lab asks for a login" : "Lab is open (no login)", async () => {
   const r = await call("GET", "/lab");
-  expect(r.status === 401, `${r.status}`);
+  expect(r.status === (labPassword ? 401 : 200), `${r.status}`);
 });
-await check("Lab opens with the password", async () => {
+await check(labPassword ? "Lab opens with the password" : "Lab page renders", async () => {
   const r = await call("GET", "/lab", { headers: lab });
   expect(r.status === 200 && r.text.includes("Champions Agent Lab"), `${r.status}`);
 });

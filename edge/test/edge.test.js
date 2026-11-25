@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createAgents } from "../src/agents.js";
+import { REQUIRED_SECRETS, missingSecrets } from "../src/secrets.js";
 import { CLIENT_SECRET, LAB_PASSWORD, PAGES, PUBLIC, basic, fixture, memoryDb } from "./helpers.js";
 import { assertSameShape } from "./personal_support.js";
 
@@ -28,6 +29,12 @@ function agents(clientSecret = CLIENT_SECRET) {
   };
   return { a, call };
 }
+
+test("only PERSONAL_AGENT_CLIENT_SECRET is required; LAB_PASSWORD is optional", () => {
+  assert.deepEqual(REQUIRED_SECRETS, ["PERSONAL_AGENT_CLIENT_SECRET"]);
+  assert.deepEqual(missingSecrets({ PERSONAL_AGENT_CLIENT_SECRET: "x" }), []);
+  assert.deepEqual(missingSecrets({ LAB_PASSWORD: "x" }), ["PERSONAL_AGENT_CLIENT_SECRET"]);
+});
 
 test("routes: demo page, Lab and Champions endpoints on one origin", async () => {
   const { call } = agents();

@@ -3,14 +3,13 @@
  * The Worker itself does almost nothing (Workers Free: 10 ms CPU); the Durable
  * Object has 30 s of CPU per request, enough for agent turns and simulations.
  */
-export { ChampionsEdge } from "./edge.js";
+import { missingSecrets } from "./secrets.js";
 
-// Secrets the deployment needs: `npx wrangler secret put <NAME>`.
-const REQUIRED_SECRETS = ["PERSONAL_AGENT_CLIENT_SECRET", "LAB_PASSWORD"];
+export { ChampionsEdge } from "./edge.js";
 
 export default {
   async fetch(request, env) {
-    const missing = REQUIRED_SECRETS.filter((name) => !env[name]);
+    const missing = missingSecrets(env);
     if (missing.length) {
       // Fail closed: never run with the demo secret that is published in the repo.
       console.error(`Missing Worker secrets: ${missing.join(", ")}`);

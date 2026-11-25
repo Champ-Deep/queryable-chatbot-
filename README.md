@@ -154,7 +154,7 @@ All settings are optional environment variables, and the defaults work for local
 | `CHAMPIONS_QUERY_LOG` | `data/query_log.db` | SQLite query-log location |
 | `CHAMPIONS_URL` | `http://127.0.0.1:9100` | Where the Personal Agent finds Champions |
 | `CHAMPIONS_PUBLIC_URL` | unset | Public URL shown in the Agent Card and allowed by MCP (hosted only) |
-| `CHAMPIONS_LAB_PASSWORD` | unset | Enables a password login for the Agent Lab (required when hosted); unset = local-only |
+| `CHAMPIONS_LAB_PASSWORD` | unset | Enables a password login for the Agent Lab; unset = local-only. (Edge edition: Worker secret `LAB_PASSWORD`, optional; unset = Lab open to anyone with the URL) |
 | `CHAMPIONS_LAB_USER` | `admin` | Agent Lab login user name |
 | `PERSONAL_DEMO_PASSWORD` | unset | Enables a password login for the whole demo page (:9200) except `/api/health`; unset = open |
 | `PERSONAL_DEMO_USER` | `admin` | Demo page login user name |

@@ -1,7 +1,7 @@
 // Champions A2A demo, JavaScript edition: runs on the Cloudflare Workers Free plan.
 //   cd edge && npm install
-//   npx wrangler secret put LAB_PASSWORD
 //   npx wrangler secret put PERSONAL_AGENT_CLIENT_SECRET
+//   npx wrangler secret put LAB_PASSWORD   (optional: puts the Agent Lab behind a login, user admin)
 //   npx wrangler deploy
 {
   "$schema": "node_modules/wrangler/config-schema.json",

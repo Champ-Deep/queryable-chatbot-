@@ -256,7 +256,7 @@ test("audit shows only the caller's own entries and needs audit:read", async () 
 
 // ------------------------------------------------------------------ Lab
 
-test("Lab needs the password; fails closed without one", async () => {
+test("Lab asks for the password when LAB_PASSWORD is set", async () => {
   const a = app();
   const anon = await a.call("GET", "/lab");
   assert.equal(anon.status, 401);
@@ -265,8 +265,20 @@ test("Lab needs the password; fails closed without one", async () => {
   const ok = await a.call("GET", "/lab", { headers: basic("admin", LAB_PASSWORD) });
   assert.equal(ok.status, 200);
   assert.equal(ok.text, PAGES.lab);
-  const closed = await app({ labPassword: "" }).call("GET", "/lab/api/stats", { headers: basic("admin", "") });
-  assert.equal(closed.status, 403);
+});
+
+test("Lab is open, with no login, when LAB_PASSWORD is not set", async () => {
+  // ("" or null: undefined would fall back to app()'s default password.)
+  for (const labPassword of ["", null]) {
+    const a = app({ labPassword });
+    const page = await a.call("GET", "/lab");
+    assert.equal(page.status, 200);
+    assert.equal(page.headers.get("www-authenticate"), null);
+    assert.equal(page.text, PAGES.lab);
+    assert.equal((await a.call("GET", "/lab/api/stats")).status, 200);
+    // Clearing still needs the custom header, so a cross-site form post cannot wipe the log.
+    assert.equal((await a.call("POST", "/lab/api/clear")).status, 403);
+  }
 });
 
 test("Lab API: stats, recent, exports and clear", async () => {

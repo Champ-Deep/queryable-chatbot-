@@ -1,7 +1,7 @@
 // Agent Lab: the Champions operator's view of what partner agents ask (port of champions/lab.py).
-// Hosted, so it always asks for an HTTP Basic login (user "admin", Worker secret LAB_PASSWORD)
-// and fails closed when no password is configured. Clearing the log also needs a custom
-// header, so a cross-site form post cannot trigger it.
+// With the Worker secret LAB_PASSWORD set it asks for an HTTP Basic login (user "admin");
+// without it the Lab is open to anyone with the URL. Clearing the log always needs a
+// custom header, so a cross-site form post cannot trigger it.
 import { HttpError, Router, html, safeEqual, text } from "../common/http.js";
 
 export const LAB_USER = "admin";
@@ -47,8 +47,7 @@ export function createLab({ log, page, password }) {
 
   return {
     async fetch(request) {
-      if (!password) throw new HttpError(403, "the Agent Lab needs LAB_PASSWORD when hosted");
-      if (!credentialsOk(request.headers.get("authorization"), LAB_USER, password)) {
+      if (password && !credentialsOk(request.headers.get("authorization"), LAB_USER, password)) {
         throw new HttpError(401, "log in to the Agent Lab", CHALLENGE);
       }
       return router.handle(request);
