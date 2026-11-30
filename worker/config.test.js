@@ -31,3 +31,11 @@ test("the env fingerprint changes when the Lab settings change, without exposing
   assert.notEqual(locked, open);
   assert.match(locked, /^[0-9a-f]{64}$/);
 });
+
+test("the env fingerprint ignores the request-derived public URL", async () => {
+  const env = { PERSONAL_AGENT_CLIENT_SECRET: "s", LAB_LOGIN: "off" };
+  assert.equal(
+    await envFingerprint(containerEnv(env, PUBLIC)),
+    await envFingerprint(containerEnv(env, "https://abc123-queryable-chatbot.example.workers.dev")),
+  );
+});

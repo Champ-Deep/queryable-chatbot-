@@ -25,9 +25,14 @@ export function containerEnv(env, publicOrigin) {
   return vars;
 }
 
-/** SHA-256 of the container env: stored to spot a settings change without storing secrets. */
+/**
+ * SHA-256 of the container env: stored to spot a settings change without storing secrets.
+ * CHAMPIONS_PUBLIC_URL comes from the request URL, so it is left out: a request on
+ * another hostname must not be able to restart the container.
+ */
 export async function envFingerprint(vars) {
-  const text = JSON.stringify(Object.entries(vars).sort(([a], [b]) => a.localeCompare(b)));
+  const { CHAMPIONS_PUBLIC_URL: _requestDerived, ...settings } = vars;
+  const text = JSON.stringify(Object.entries(settings).sort(([a], [b]) => a.localeCompare(b)));
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
