@@ -1,6 +1,7 @@
 // Cloudflare Workers + Containers deployment of the Champions A2A demo.
 // Deploy: npx wrangler deploy   (Docker must be running; Workers Builds can build it too)
-// Lab password: npx wrangler secret put LAB_PASSWORD
+// The Agent Lab is open (LAB_LOGIN "off"). For a login, remove that var and
+// set the secret: npx wrangler secret put LAB_PASSWORD
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "queryable-chatbot",
@@ -9,6 +10,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "observability": { "enabled": true },
+  "vars": { "LAB_LOGIN": "off" },
   "containers": [
     {
       "class_name": "ChampionsDemo",

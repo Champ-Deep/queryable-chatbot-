@@ -69,6 +69,19 @@ def test_hosted_lab_without_password_fails_closed(tmp_path, monkeypatch):
         assert local.get("/lab/api/stats").status_code == 403
 
 
+
+def test_hosted_lab_is_open_when_login_is_off(tmp_path, monkeypatch):
+    # CHAMPIONS_LAB_LOGIN=off: anyone with the URL gets the Lab, even with a password set.
+    monkeypatch.setenv("CHAMPIONS_PUBLIC_URL", PUBLIC)
+    monkeypatch.setenv("CHAMPIONS_LAB_PASSWORD", "s3cret-lab")
+    monkeypatch.setenv("CHAMPIONS_LAB_LOGIN", "off")
+    with _remote(tmp_path) as remote:
+        assert remote.get("/lab").status_code == 200
+        assert remote.get("/lab/api/stats").status_code == 200
+        # The clear button keeps its cross-site guard.
+        assert remote.post("/lab/api/clear").status_code == 403
+        assert remote.post("/lab/api/clear", headers={"X-Requested-With": "lab"}).status_code == 200
+
 # ------------------------------------------------------------------ public URL
 
 def test_agent_card_advertises_the_public_url(tmp_path, monkeypatch):

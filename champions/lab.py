@@ -4,7 +4,7 @@ It shows every partner's questions, so by default it only answers loopback
 callers that use a local host name (the Host check stops DNS-rebinding pages).
 Set CHAMPIONS_LAB_PASSWORD (required when hosted) and the Lab asks for an HTTP
 Basic login instead, user CHAMPIONS_LAB_USER (default "admin"); production would
-use the company's SSO. Clearing the log
+use the company's SSO. CHAMPIONS_LAB_LOGIN=off opens the Lab to everyone. Clearing the log
 also needs a custom header, so a cross-site form post cannot trigger it.
 """
 
@@ -49,6 +49,8 @@ def _password_login(request: Request, password):
 
 
 def _lab_access(request: Request):
+    if os.getenv("CHAMPIONS_LAB_LOGIN", "").lower() == "off":
+        return  # Login switched off on purpose: the Lab is open to anyone with the URL.
     password = os.getenv("CHAMPIONS_LAB_PASSWORD")
     if password:
         _password_login(request, password)

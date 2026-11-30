@@ -7,6 +7,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 
+import { containerEnv, missingSecrets } from "./config.js";
 import { CHAMPIONS_PORT, PERSONAL_PORT, portFor } from "./routes.js";
 
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000;
@@ -40,13 +41,7 @@ export class ChampionsDemo extends DurableObject {
   async start(publicOrigin) {
     const container = this.ctx.container;
     if (!container.running) {
-      const env = {
-        CHAMPIONS_PUBLIC_URL: publicOrigin,
-        CHAMPIONS_URL: `http://127.0.0.1:${CHAMPIONS_PORT}`,
-        PERSONAL_AGENT_CLIENT_SECRET: this.env.PERSONAL_AGENT_CLIENT_SECRET,
-      };
-      // Without LAB_PASSWORD the hosted Agent Lab fails closed (refuses everyone).
-      if (this.env.LAB_PASSWORD) env.CHAMPIONS_LAB_PASSWORD = this.env.LAB_PASSWORD;
+      const env = containerEnv(this.env, publicOrigin);
       container.start({
         image: container.images.base,
         instance: "standard-1",
@@ -93,12 +88,9 @@ export class ChampionsDemo extends DurableObject {
   }
 }
 
-// Secrets the deployment needs: `npx wrangler secret put <NAME>`.
-const REQUIRED_SECRETS = ["PERSONAL_AGENT_CLIENT_SECRET", "LAB_PASSWORD"];
-
 export default {
   async fetch(request, env) {
-    const missing = REQUIRED_SECRETS.filter((name) => !env[name]);
+    const missing = missingSecrets(env);
     if (missing.length) {
       // Fail closed: never run with the demo secret that is published in the repo.
       console.error(`Missing Worker secrets: ${missing.join(", ")}`);
