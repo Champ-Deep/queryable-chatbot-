@@ -3,7 +3,8 @@
 // Dashboard > Worker > Settings > Build:
 //   Root directory:  champions_a2a_demo/edge
 //   Deploy command:  npx wrangler deploy -c wrangler.queryable-chatbot.jsonc
-// Secret on that Worker: PERSONAL_AGENT_CLIENT_SECRET (LAB_PASSWORD optional).
+// Secret on that Worker: PERSONAL_AGENT_CLIENT_SECRET.
+// LAB_LOGIN "off" keeps the Agent Lab open even if a LAB_PASSWORD secret is set.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "queryable-chatbot",
@@ -12,6 +13,7 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "observability": { "enabled": true },
+  "vars": { "LAB_LOGIN": "off" },
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
   "durable_objects": {
     "bindings": [{ "name": "CHAMPIONS_EDGE", "class_name": "ChampionsEdge" }]

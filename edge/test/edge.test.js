@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { createAgents } from "../src/agents.js";
-import { REQUIRED_SECRETS, missingSecrets } from "../src/secrets.js";
+import { REQUIRED_SECRETS, labPassword, missingSecrets } from "../src/secrets.js";
 import { CLIENT_SECRET, LAB_PASSWORD, PAGES, PUBLIC, basic, fixture, memoryDb } from "./helpers.js";
 import { assertSameShape } from "./personal_support.js";
 
@@ -90,4 +90,10 @@ test("the published demo secret is refused when hosted, and chat says so", async
   assert.equal(r.status, 200);
   assert.equal(r.json.status, "error");
   assert.match(r.json.error, /public demo secret is disabled when hosted/);
+});
+
+test("LAB_LOGIN=off keeps the Lab open even when LAB_PASSWORD is set", () => {
+  assert.equal(labPassword({ LAB_PASSWORD: "x", LAB_LOGIN: "off" }), undefined);
+  assert.equal(labPassword({ LAB_PASSWORD: "x" }), "x");
+  assert.equal(labPassword({}), undefined);
 });
