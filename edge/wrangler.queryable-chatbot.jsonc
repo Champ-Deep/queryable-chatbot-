@@ -1,0 +1,20 @@
+// Same edge edition as wrangler.jsonc, deployed by Workers Builds to the
+// "queryable-chatbot" Worker (repo Champ-Deep/Queryable-Database-Chatbot-).
+// Dashboard > Worker > Settings > Build:
+//   Root directory:  champions_a2a_demo/edge
+//   Deploy command:  npx wrangler deploy -c wrangler.queryable-chatbot.jsonc
+// Secret on that Worker: PERSONAL_AGENT_CLIENT_SECRET (LAB_PASSWORD optional).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "queryable-chatbot",
+  "main": "src/index.js",
+  "account_id": "ae03bce34fb2cd34756be0003196572f",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": {
+    "bindings": [{ "name": "CHAMPIONS_EDGE", "class_name": "ChampionsEdge" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChampionsEdge"] }]
+}
