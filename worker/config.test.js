@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { containerEnv, missingSecrets } from "./config.js";
+import { containerEnv, envFingerprint, missingSecrets } from "./config.js";
 
 const PUBLIC = "https://queryable-chatbot.example.workers.dev";
 
@@ -21,4 +21,13 @@ test("the container gets the Lab password, or the login switched off", () => {
   const open = containerEnv({ PERSONAL_AGENT_CLIENT_SECRET: "s", LAB_PASSWORD: "p", LAB_LOGIN: "off" }, PUBLIC);
   assert.equal(open.CHAMPIONS_LAB_LOGIN, "off");
   assert.equal(open.CHAMPIONS_LAB_PASSWORD, undefined);
+});
+
+test("the env fingerprint changes when the Lab settings change, without exposing secrets", async () => {
+  const locked = await envFingerprint(containerEnv({ PERSONAL_AGENT_CLIENT_SECRET: "s", LAB_PASSWORD: "p" }, PUBLIC));
+  const again = await envFingerprint(containerEnv({ PERSONAL_AGENT_CLIENT_SECRET: "s", LAB_PASSWORD: "p" }, PUBLIC));
+  const open = await envFingerprint(containerEnv({ PERSONAL_AGENT_CLIENT_SECRET: "s", LAB_LOGIN: "off" }, PUBLIC));
+  assert.equal(locked, again);
+  assert.notEqual(locked, open);
+  assert.match(locked, /^[0-9a-f]{64}$/);
 });

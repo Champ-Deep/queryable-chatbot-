@@ -7,7 +7,7 @@
  */
 import { DurableObject } from "cloudflare:workers";
 
-import { containerEnv, missingSecrets } from "./config.js";
+import { containerEnv, envFingerprint, missingSecrets } from "./config.js";
 import { CHAMPIONS_PORT, PERSONAL_PORT, portFor } from "./routes.js";
 
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000;
@@ -40,8 +40,16 @@ export class ChampionsDemo extends DurableObject {
 
   async start(publicOrigin) {
     const container = this.ctx.container;
+    const env = containerEnv(this.env, publicOrigin);
+    const fingerprint = await envFingerprint(env);
+    if (container.running && (await this.ctx.storage.get("envFingerprint")) !== fingerprint) {
+      // Secrets or vars changed since this container started (it only reads env at
+      // start): restart it so a change such as LAB_LOGIN takes effect.
+      console.log("Container settings changed: restarting");
+      await container.destroy();
+    }
     if (!container.running) {
-      const env = containerEnv(this.env, publicOrigin);
+      await this.ctx.storage.put("envFingerprint", fingerprint);
       container.start({
         image: container.images.base,
         instance: "standard-1",

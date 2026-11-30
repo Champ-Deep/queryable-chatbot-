@@ -24,3 +24,10 @@ export function containerEnv(env, publicOrigin) {
   else if (env.LAB_PASSWORD) vars.CHAMPIONS_LAB_PASSWORD = env.LAB_PASSWORD;
   return vars;
 }
+
+/** SHA-256 of the container env: stored to spot a settings change without storing secrets. */
+export async function envFingerprint(vars) {
+  const text = JSON.stringify(Object.entries(vars).sort(([a], [b]) => a.localeCompare(b)));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
